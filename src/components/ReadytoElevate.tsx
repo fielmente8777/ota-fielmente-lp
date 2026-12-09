@@ -1,4 +1,6 @@
 "use client";
+import FormShield from "@/components/FormShield";
+import { postLead } from "@/lib/postLead";
 import Section from "@/components/Section";
 import { countries } from "@/utils/countryCode";
 import { useState } from "react";
@@ -68,10 +70,7 @@ const ReadytoElevate = () => {
       //   numberOfProperties,
       //   countryCode,
       // });
-      const response = await axios.post(
-        // `https://www.privyr.com/api/v1/incoming-leads/0vZfjMQw/e6KjRouX#generic-webhook`,
-        `https://www.privyr.com/api/v1/incoming-leads/0vZfjMQw/7lHAUjtz#generic-webhook`,
-        {
+      const response = await postLead("privyr", {
           fullName,
           Number: phone,
           Email: email,
@@ -79,15 +78,9 @@ const ReadytoElevate = () => {
           location,
           numberOfProperties,
           countryCode,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+        }, event.currentTarget, { name: fullName, email, countryCode, phone });
 
-      if (response.status === 200) {
+      if (response.data.Status) {
         console.log("Form submitted successfully!");
         router.push("/thank-you/");
         setFormData({
@@ -100,8 +93,7 @@ const ReadytoElevate = () => {
           numberOfProperties: "",
         });
       } else {
-        console.log("An error occurred. Please try again later.");
-        alert("An error. Please try again later");
+        alert(response.data.message || "An error occurred. Please try again later.");
       }
     } catch (error) {
       console.log("Error:", error);
@@ -149,6 +141,7 @@ const ReadytoElevate = () => {
               className="flex flex-col gap-4 p-6 border border-blue-sky rounded-2xl shadow-xl max-w-5xl"
               onSubmit={handleSubmit}
             >
+              <FormShield />
               <div>
                 <label
                   htmlFor="fullName"
