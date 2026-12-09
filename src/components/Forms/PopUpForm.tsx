@@ -1,7 +1,8 @@
 "use client";
+import FormShield from "@/components/FormShield";
+import { postLead } from "@/lib/postLead";
 import { useRouter } from "next/navigation";
 
-import axios from "axios";
 import { markLeadSubmitted } from "@/lib/leadPrompt";
 import React, { useState } from "react";
 import { countries } from "@/utils/countryCode";
@@ -60,10 +61,7 @@ const PopUpForm = () => {
 
     setFormRes(true);
     try {
-      const { data } = await axios.post(
-        // `https://nexon.eazotel.com/eazotel/addcontacts`,
-        `https://www.privyr.com/api/v1/incoming-leads/0vZfjMQw/7lHAUjtz#generic-webhook`,
-        {
+      const { data } = await postLead("privyr", {
           // Domain: "fielmente",
           // Domain: "abhijeet",
           // email: userEmail,
@@ -74,13 +72,7 @@ const PopUpForm = () => {
           name: userName,
           phone: `${countryCode}${userPhone}`,
           message: userMessage,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+        }, e.currentTarget, { name: userName, email: userEmail, countryCode, phone: userPhone, message: userMessage });
 
       // if (data?.Status)
       if (data.success) {
@@ -249,6 +241,7 @@ const PopUpForm = () => {
       onSubmit={handleSubmit}
       className="flex flex-col gap-4 max-md:px-4 p-6 text-base w-full"
     >
+      <FormShield />
       <div className="flex flex-col gap-px items-center justify-center">
         <h2 className="text-xl lg:text-[1.8rem]/[2.5rem] font-normal text-blue-dark helv">
           CONTACT US
